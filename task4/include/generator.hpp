@@ -6,6 +6,7 @@
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <set>
 #include "lexer.hpp"
 #include "parser.hpp"
 #include "json_value.hpp"
