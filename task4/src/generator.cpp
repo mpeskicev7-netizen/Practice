@@ -110,3 +110,81 @@ bool Generator::validate(const JsonValue& root) {
 
     return true;
 }
+
+std::string Generator::map_type(const std::string& json_type, const std::string& size) {
+    if (json_type == "int") {
+        return "std::int32_t";
+    }
+    else if (json_type == "uint") {
+        return "std::uint32_t";
+    }
+    else if (json_type == "bool") {
+        return "bool";
+    }
+    else if (json_type == "string") {
+        return "std::array<char, " + size + ">";
+    }
+    else {
+        throw std::runtime_error("Unknown type");
+    }
+}
+
+std::string Generator::generate_code(const JsonValue& root) {
+    const auto& obj = root.getJsonObject();
+
+    auto name = obj.find("name");
+    std::string structName = name->second.getString();
+
+    auto fields = obj.find("fields");
+    const auto& arrFields = fields->second.getJsonArray();
+
+    std::string code;
+
+    code += "#pragma once\n\n";
+    code += "#include <cstdint>\n";
+
+    auto ost = obj.find("generate");
+
+    if (ost != obj.end() && ost->second.is_object()) {
+        const auto& ost_obj = ost->second.getJsonObject();
+        auto need_ost = ost_obj.find("stream_output");
+
+        if (need_ost != obj.end() && need_ost->second.is_bool() && need_ost->second.getBool() == true) {
+            code += "#include <ostream>\n";
+        }
+    }
+
+    bool need_array = false;
+
+    for (const auto& field : arrFields) {
+        const auto& obj_f = field.getJsonObject();
+        auto type = obj_f.find("type");
+
+        if (type != obj_f.end() && type->second.getString() == "string") {
+            need_array = true;
+            break;
+        }
+    }
+
+    if (need_array) {
+        code += "#include <array>\n";
+    }
+
+    code += "\n";
+
+    auto nsp = obj.find("namespace");
+    bool need_nsp = false;
+    std::string name_nsp;
+
+    if (nsp != obj.end() && nsp->second.is_string()) {
+        name_nsp = nsp->second.getString();
+        code += "namespace " + name_nsp + "{\n\n";
+        need_nsp = true;
+    }
+
+    if (need_nsp) {
+        code += "\n} // namespace " + name_nsp + "\n"; 
+    }
+
+    return code;
+}
