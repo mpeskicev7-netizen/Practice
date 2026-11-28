@@ -1,7 +1,31 @@
 {
-  "name": "TestUser",
+  "name": "User",
+  "namespace": "model",
   "fields": [
-    { "name": "id", "type": "int", "default": "0" },
-    { "name": "login", "type": "string", "size": 32 }
+    { "name": "id",        "type": "uint",   "default": "0" },
+    { "name": "age",       "type": "int",    "default": "-1" },
+    { "name": "is_active", "type": "bool",   "default": "false" },
+    { "name": "login",     "type": "string", "size": 32 }
+  ],
+  "generate": {
+    "comparison":    true,
+    "stream_output": true,
+    "default_ctor":  true,
+    "copy_ctor":     false
+  },
+  "declarations": [
+    {
+      "name": "process",
+      "return_type": "int",
+      "args": [
+        { "name": "mode",    "type": "int",  "default": "0" },
+        { "name": "retries", "type": "uint", "default": "3" }
+      ]
+    },
+    {
+      "name": "reset",
+      "return_type": "void",
+      "args": []
+    }
   ]
 }

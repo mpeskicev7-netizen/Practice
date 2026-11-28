@@ -143,18 +143,40 @@ std::string Generator::generate_code(const JsonValue& root) {
     code += "#pragma once\n\n";
     code += "#include <cstdint>\n";
 
-    auto ost = obj.find("generate");
+    bool need_array = false;
+    bool need_comp = true;
+    bool need_stream = true;
+    bool need_def = true;
+    bool need_copy = false;
 
+    auto ost = obj.find("generate");
     if (ost != obj.end() && ost->second.is_object()) {
         const auto& ost_obj = ost->second.getJsonObject();
-        auto need_ost = ost_obj.find("stream_output");
 
-        if (need_ost != ost_obj.end() && need_ost->second.is_bool() && need_ost->second.getBool() == true) {
-            code += "#include <ostream>\n";
+        auto need_ost = ost_obj.find("stream_output");
+        if (need_ost != ost_obj.end() && need_ost->second.is_bool()) {
+            need_stream = need_ost->second.getBool();
+        }
+
+        auto comp = ost_obj.find("comparison");
+        if (comp != ost_obj.end() && comp->second.is_bool()) {
+            need_comp = comp->second.getBool();
+        }
+
+        auto def = ost_obj.find("default_ctor");
+        if (def != ost_obj.end() && def->second.is_bool()) {
+            need_def = def->second.getBool();
+        }
+
+        auto cop = ost_obj.find("copy_ctor");
+        if (cop != ost_obj.end() && cop->second.is_bool()) {
+            need_copy = cop->second.getBool();
         }
     }
 
-    bool need_array = false;
+    if (need_stream) {
+        code += "#include <ostream>\n";
+    }
 
     for (const auto& field : arrFields) {
         const auto& obj_f = field.getJsonObject();
@@ -211,7 +233,34 @@ std::string Generator::generate_code(const JsonValue& root) {
         code += "    " + c_type + " " + name_f + "{" + default_val + "};\n";
     }
 
+    bool need_ctors = need_def || need_copy;
+
+    if (need_ctors) {
+        code += "\n";
+    }
+
+    if (need_def) {
+        code += "    " + structName + "() = default;\n";
+    }
+
+    if (need_copy) {
+        code += "    " + structName + "(const " + structName + "&) = default;\n";
+    }
+
     code += "};\n";
+
+    if (need_comp || need_stream) {
+        code += "\n";
+    }
+
+    if (need_comp) {
+        code += "bool operator==(const " + structName + "& lhs, const " + structName + "& rhs);\n";
+        code += "bool operator!=(const " + structName + "& lhs, const " + structName + "& rhs);\n";
+    }
+
+    if (need_stream) {
+        code += "std::ostream& operator<<(std::ostream& os, const " + structName + "& value);\n";
+    }
 
     if (need_nsp) {
         code += "\n} // namespace " + name_nsp + "\n"; 
