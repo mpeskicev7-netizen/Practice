@@ -1,7 +1,7 @@
 {
 	"InstallScripts" : 
 	[
-		"/home/vibe/task3/build/cmake_install.cmake"
+		"/home/vibe/task4/build/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

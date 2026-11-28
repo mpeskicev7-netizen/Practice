@@ -1,0 +1,7 @@
+{
+  "name": "TestUser",
+  "fields": [
+    { "name": "id", "type": "int", "default": "0" },
+    { "name": "login", "type": "string", "size": 32 }
+  ]
+}

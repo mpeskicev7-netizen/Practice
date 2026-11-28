@@ -15,10 +15,10 @@
 class Generator {
 public:
     void generate(const std::string& input, const std::string& output);
+    std::string generate_code(const JsonValue& root);
 private:
     JsonValue parse_json(const std::string& path);
     bool validate(const JsonValue& root);
     std::string map_type(const std::string& json_type, const std::string& size);
-    std::string generate_code(const JsonValue& root);
     void write_file(const std::string& path, const std::string& content);
 };

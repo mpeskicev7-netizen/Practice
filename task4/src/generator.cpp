@@ -149,7 +149,7 @@ std::string Generator::generate_code(const JsonValue& root) {
         const auto& ost_obj = ost->second.getJsonObject();
         auto need_ost = ost_obj.find("stream_output");
 
-        if (need_ost != obj.end() && need_ost->second.is_bool() && need_ost->second.getBool() == true) {
+        if (need_ost != ost_obj.end() && need_ost->second.is_bool() && need_ost->second.getBool() == true) {
             code += "#include <ostream>\n";
         }
     }
@@ -178,9 +178,40 @@ std::string Generator::generate_code(const JsonValue& root) {
 
     if (nsp != obj.end() && nsp->second.is_string()) {
         name_nsp = nsp->second.getString();
-        code += "namespace " + name_nsp + "{\n\n";
+        code += "namespace " + name_nsp + " {\n\n";
         need_nsp = true;
     }
+
+    code += "struct " + structName + " {\n";
+
+    for (const auto& field : arrFields) {
+        const auto& obj_f = field.getJsonObject();
+
+        auto namef = obj_f.find("name");
+        std::string name_f = namef->second.getString();
+
+        auto typef = obj_f.find("type");
+        std::string type_f = typef->second.getString();
+
+        std::string size = "";
+        if (type_f == "string") {
+            auto size_f = obj_f.find("size");
+            size = std::to_string(static_cast<int>(size_f->second.getDouble()));
+        }
+
+        std::string c_type = map_type(type_f, size);
+
+        std::string default_val = "";
+        auto def_f = obj_f.find("default");
+
+        if (def_f != obj_f.end()) {
+            default_val = def_f->second.getString();
+        }
+
+        code += "    " + c_type + " " + name_f + "{" + default_val + "};\n";
+    }
+
+    code += "};\n";
 
     if (need_nsp) {
         code += "\n} // namespace " + name_nsp + "\n"; 

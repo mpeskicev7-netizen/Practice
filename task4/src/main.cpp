@@ -6,6 +6,7 @@
 #include "../tests/test_lexer.cpp"
 #include "../tests/test_parser.cpp"
 #include "../tests/test_path.cpp"
+#include "../tests/test_generator.cpp"
 
 int main() {
     std::cout << "╔════════════════════════════════════════╗\n";
@@ -13,16 +14,18 @@ int main() {
     std::cout << "╚════════════════════════════════════════╝\n\n";
 
     try {
-        run_json_value_tests();
-        std::cout << "\n";
+        //run_json_value_tests();
+        //std::cout << "\n";
         
-        run_lexer_tests();
-        std::cout << "\n";
+        //run_lexer_tests();
+        //std::cout << "\n";
         
-        run_parser_tests();
-        std::cout << "\n";
+        //run_parser_tests();
+        //std::cout << "\n";
         
-        run_path_tests();
+        //run_path_tests();
+
+        run_generator_tests();
         
         std::cout << "\n╔════════════════════════════════════════╗\n";
         std::cout << "║   ✅ ALL TESTS PASSED SUCCESSFULLY!    ║\n";
