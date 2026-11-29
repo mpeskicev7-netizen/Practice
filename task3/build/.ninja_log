@@ -1,0 +1,7 @@
+# ninja log v7
+2	348	1795995824098974984	CMakeFiles/json_parser.dir/src/path.cpp.o	ff3d53219266c69
+2	350	1795995824098974984	CMakeFiles/json_parser.dir/src/lexer.cpp.o	359c535259de676b
+1	485	1795995824094974985	CMakeFiles/json_parser.dir/src/json.cpp.o	6a903f99e25bc39d
+1	575	1795995824094974985	CMakeFiles/json_parser.dir/src/main.cpp.o	f64ea7ab9e3fbc74
+2	643	1795995824098974984	CMakeFiles/json_parser.dir/src/parser.cpp.o	bac0dbd8bb34e116
+643	748	1795995824738974839	json_parser	ec9e679194da5c48

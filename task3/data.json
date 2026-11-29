@@ -1,0 +1,10 @@
+{
+  "users": [
+    { "name": "Alice", "age": 25 },
+    { "name": "Bob", "age": 30 }
+  ],
+  "settings": {
+    "theme": "dark",
+    "notifications": true
+  }
+}
