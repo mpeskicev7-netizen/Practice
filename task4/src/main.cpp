@@ -1,38 +1,24 @@
 #include <iostream>
-#include <functional>
-#include "error.hpp"
+#include <string>
+#include "generator.hpp"
 
-#include "../tests/test_json_value.cpp"
-#include "../tests/test_lexer.cpp"
-#include "../tests/test_parser.cpp"
-#include "../tests/test_path.cpp"
-#include "../tests/test_generator.cpp"
+int main(int argc, char* argv[]) {
+    if (argc != 3) {
+        std::cerr << "Usage: " << argv[0] << " <input.json> <output.hpp>\n";
+        std::cerr << "Example: " << argv[0] << " JSON/test.json output/User.hpp\n";
+        return 1;
+    }
 
-int main() {
-    std::cout << "╔════════════════════════════════════════╗\n";
-    std::cout << "║       RUNNING ALL TESTS                ║\n";
-    std::cout << "╚════════════════════════════════════════╝\n\n";
+    std::string input_path = argv[1];
+    std::string output_path = argv[2];
 
     try {
-        //run_json_value_tests();
-        //std::cout << "\n";
+        Generator gen;
+        gen.generate(input_path, output_path);
         
-        //run_lexer_tests();
-        //std::cout << "\n";
-        
-        //run_parser_tests();
-        //std::cout << "\n";
-        
-        //run_path_tests();
-
-        run_generator_tests();
-        
-        std::cout << "\n╔════════════════════════════════════════╗\n";
-        std::cout << "║   ✅ ALL TESTS PASSED SUCCESSFULLY!    ║\n";
-        std::cout << "╚════════════════════════════════════════╝\n";
-        
+        std::cout << "✅ Successfully generated: " << output_path << "\n";
     } catch (const std::exception& e) {
-        std::cerr << "\n❌ TEST FAILED WITH ERROR: " << e.what() << "\n";
+        std::cerr << "❌ Error: " << e.what() << "\n";
         return 1;
     }
 

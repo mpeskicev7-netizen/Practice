@@ -1,5 +1,6 @@
 #include "generator.hpp"
 #include "error.hpp"
+#include <fstream>
 
 JsonValue Generator::parse_json(const std::string& path) {
     std::ifstream file(path);
@@ -247,6 +248,57 @@ std::string Generator::generate_code(const JsonValue& root) {
         code += "    " + structName + "(const " + structName + "&) = default;\n";
     }
 
+    auto dec = obj.find("declarations");
+    if (dec != obj.end() && dec->second.is_array()) {
+        const auto& decls = dec->second.getJsonArray();
+
+        for (const auto& decl : decls) {
+            const auto& obj_dec = decl.getJsonObject();
+
+            auto name_dec = obj_dec.find("name");
+            std::string named = name_dec->second.getString();
+
+            auto ret = obj_dec.find("return_type");
+            std::string ret_type = ret->second.getString();
+
+            std::string arg_str = "";
+            bool first_arg = true;
+
+            auto args_dec = obj_dec.find("args");
+            if (args_dec != obj_dec.end() && args_dec->second.is_array()) {
+                const auto& args_arr = args_dec->second.getJsonArray();
+
+                for (const auto& arg : args_arr) {
+                    const auto& obj_arg = arg.getJsonObject();
+
+                    auto name_arg = obj_arg.find("name") ;
+                    std::string namea = name_arg->second.getString();
+
+                    auto type_arg = obj_arg.find("type");
+                    std::string typea = type_arg->second.getString();
+
+                    std::string cpp_type = map_type(typea, "");
+
+                    std::string arg_part = cpp_type + " " + namea;
+
+                    auto arg_def = obj_arg.find("default");
+                    if (arg_def != obj_arg.end()) {
+                        arg_part += " = " + arg_def->second.getString();
+                    }
+
+                    if (!first_arg) {
+                        arg_str += ", ";
+                    }
+
+                    arg_str += arg_part;
+                    first_arg = false;
+                }
+            }
+
+            code += "    " + ret_type + " " + named + "(" + arg_str + ");\n";
+        }
+    }
+
     code += "};\n";
 
     if (need_comp || need_stream) {
@@ -267,4 +319,24 @@ std::string Generator::generate_code(const JsonValue& root) {
     }
 
     return code;
+}
+
+void Generator::write_file(const std::string& path, const std::string& content) {
+    std::ofstream file(path);
+    if (!file.is_open()) {
+        throw std::runtime_error("Failed to open file for writing: " + path);
+    }
+    
+    file << content;
+    file.close(); 
+}
+
+void Generator::generate(const std::string& input_path, const std::string& output_path) {
+    JsonValue root = parse_json(input_path);
+
+    validate(root);
+
+    std::string code = generate_code(root);
+
+    write_file(output_path, code);
 }
